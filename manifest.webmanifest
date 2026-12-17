@@ -1,0 +1,24 @@
+{
+  "name": "RTC BUS \u2014 College Bus Tracker",
+  "short_name": "RTC BUS",
+  "description": "AI college bus tracker for Rathinam Technical Campus",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#010704",
+  "theme_color": "#010704",
+  "icons": [
+    {
+      "src": "images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "images/bus.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

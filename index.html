@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTC BUS — College Bus Tracker</title>
+  <link rel="icon" href="images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#010704" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Hacker-entry opening animation -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <canvas id="matrixRain" aria-hidden="true"></canvas>
+    <div class="splash-grid"></div>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div class="splash-scan"></div>
+    <img class="splash-logo" src="images/logo.png" alt="" />
+    <h1 class="glitch" data-text="RTC BUS">RTC BUS</h1>
+    <p>Rathinam Technical Campus · Smart Bus Tracker</p>
+    <div class="terminal">
+      <div class="terminal-head">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <b>mano@rtc-bus: ~/secure-entry</b>
+      </div>
+      <span class="term-line line-1">&gt; INITIALIZING RTC BUS SYSTEM...</span>
+      <span class="term-line line-2">&gt; BYPASSING CAMPUS FIREWALL ... <b>OK</b></span>
+      <span class="term-line line-3">&gt; CONNECTING TO CAB 28 [GPS] ... <b>OK</b></span>
+      <span class="term-line line-4">&gt; CONNECTING TO BUS 34 [GPS] ... <b>OK</b></span>
+      <span class="term-line line-5">&gt; AI PREDICTION ENGINE ... <b>ONLINE</b></span>
+      <span class="term-line line-6">&gt; SEAT MAP + DRIVER MODE ... <b>READY</b></span>
+      <span class="term-line line-7 access">&gt; ACCESS GRANTED ✓ WELCOME, MANO</span>
+    </div>
+    <div class="splash-road"><span class="splash-bus">🚌</span></div>
+    <div class="splash-progress"><span id="splashPercent">0%</span><div class="splash-bar"><i></i></div></div>
+    <small class="creator-credit splash-credit">Created &amp; Edited by MANO</small>
+    <small class="splash-skip">Click anywhere to skip</small>
+  </div>
+
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <div id="scrollProgress"></div><div id="cursorGlow"></div>
+  <button id="presentationBtn" type="button">🎬 Presentation Mode</button>
+  <button id="performanceBtn" type="button">⚡ Performance</button>
+  <div id="presentationCaption" aria-live="polite"></div>
+  <button id="installAppBtn" type="button">📱 Install App</button>
+  <button id="languageToggle" type="button">தமிழ் / English</button>
+  <button id="themeToggle" type="button" aria-label="Toggle royal dark theme">👑 Royal</button>
+  <div class="running-bg" aria-hidden="true"><span class="run-bus b1">🚌</span><span class="run-bus b2">🚐</span><span class="run-bus b3">🚌</span><span class="run-route r1"></span><span class="run-route r2"></span></div>
+
+  <header class="site-header">
+    <a class="logo" href="#top"><span class="logo-mark"><img src="images/logo.png" alt="Rathinam College logo" /></span><span>RTC BUS</span></a>
+    <nav>
+      <a href="#live">Live Buses</a>
+      <a href="#arrivals">Arrival Board</a>
+      <a href="#entry">Arrival Entry</a>
+      <a href="#predict">AI Prediction</a>
+      <a href="#how">How AI Works</a>
+      <a class="btn btn-primary btn-small" href="#live">Track Bus</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div>
+        <span class="badge">👑 Royal AI Around Campus</span>
+        <h1>Your college bus is coming.<br /><span>Know exactly when.</span></h1>
+        <p>
+          RTC BUS tracks college buses live from your boarding stop to
+          campus and predicts arrival time, delay and seat availability using
+          time, traffic and weather — so you never miss your college bus.
+        </p>
+        <div class="search-row">
+          <label class="sr-only" for="destinationSelect">Select your boarding stop</label>
+          <select id="destinationSelect"></select>
+          <button class="btn btn-primary" id="searchBtn" type="button">Find My College Bus</button>
+        </div>
+        <div class="stats">
+          <div><strong id="statBuses">0</strong><span>College buses live</span></div>
+          <div><strong id="statRoutes">0</strong><span>Routes</span></div>
+          <div><strong id="statDelay">0 min</strong><span>Avg. delay</span></div>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <p class="hero-panel-title">🤖 AI Insight</p>
+        <p id="heroInsight">Checking live buses and traffic patterns…</p>
+        <img class="hero-bus-photo" src="images/bus.jpg" alt="Rathinam College buses" />
+        <p class="hero-note">Morning pickup routes · live demo simulation</p>
+      </div>
+    </section>
+
+
+    <section class="command-strip" aria-label="RTC BUS command center status">
+      <div class="command-item"><span class="pulse-dot"></span><div><strong>ROYAL FLEET ONLINE</strong><small>RTC BUS Royal Command Center</small></div></div>
+      <div class="command-item"><span>🚐</span><div><strong>CAB 28</strong><small>Kanakkampalayam → Rathinam</small></div></div>
+      <div class="command-item"><span>🚌</span><div><strong>BUS 34</strong><small>Tirupur → Rathinam</small></div></div>
+      <div class="command-item"><span>🧠</span><div><strong>AI ENGINE</strong><small>ETA · Delay · Seat Prediction</small></div></div>
+    </section>
+
+    <div class="announcement-ticker" id="announcementTicker"><span id="announcementText">📢 Cab 28 starts Kanakkampalayam 6:50 AM · Bus 34 starts Tirupur Old Bus Stand 6:15 AM · Created &amp; Edited by MANO</span></div>
+
+
+    <section class="journey-mode" id="journey-mode">
+      <div class="section-head">
+        <div>
+          <h2>🌌 Immersive Journey Mode</h2>
+          <p>Bus-oda serndhu travel pannunga — stops, speed, ETA, seat ellame live journey-la theriyum.</p>
+        </div>
+        <div class="detail-actions">
+          <select id="journeyRoute" aria-label="Choose journey route">
+            <option value="bus-1">Cab 28 Journey</option>
+            <option value="bus-3">Bus 34 Journey</option>
+          </select>
+          <button class="btn btn-primary" id="journeyStartBtn" type="button">▶ Start Journey</button>
+          <button class="btn btn-ghost" id="journeyVoiceBtn" type="button">🔊 Voice: Off</button>
+        </div>
+      </div>
+      <div class="journey-stage" id="journeyStage">
+        <div class="journey-sky"><span>☁️</span><span>☁️</span><span>🌴</span><span>🌴</span></div>
+        <div class="journey-bus" id="journeyBus">🚌</div>
+        <div class="journey-road"></div>
+        <div class="journey-stops" id="journeyStops"></div>
+      </div>
+      <div class="journey-dashboard">
+        <div><strong id="journeySpeed">0 km/h</strong><span>Speed</span></div>
+        <div><strong id="journeyNext">Ready</strong><span>Next stop</span></div>
+        <div><strong id="journeyEta">-- min</strong><span>ETA to college</span></div>
+        <div><strong id="journeySeat">--</strong><span>Free seats</span></div>
+      </div>
+      <p class="journey-narration" id="journeyNarration">Start Journey click pannunga. Cab 28 Kanakkampalayam-la irundhu kelambum.</p>
+    </section>
+
+    <section class="live" id="live">
+      <div class="section-head">
+        <div>
+          <h2>Live Route Map</h2>
+          <p>Select your college bus route. Buses move live on the map.</p>
+        </div>
+        <div class="filter-row" id="routeFilters"></div>
+      </div>
+
+      <div class="map-card">
+        <svg id="routeMap" viewBox="0 0 1000 360" role="img" aria-label="Live bus route map"></svg>
+        <div class="map-legend">
+          <span><i class="dot dot-stop"></i> Bus stop</span>
+          <span><i class="dot dot-bus"></i> Live bus</span>
+          <span id="mapRouteName"></span>
+        </div>
+      </div>
+
+      <div class="grid" id="busGrid"></div>
+      <p class="empty" id="emptyState" hidden>No college bus stops there. Try another boarding stop.</p>
+    </section>
+
+
+    <!-- LIVE ARRIVAL BOARD (seconds countdown) -->
+
+    <section class="timetable" id="timetable">
+      <div class="section-head">
+        <div>
+          <h2>🕕 Real Route Timetables — Cab 28 &amp; Bus 34</h2>
+          <p>Real college bus routes given by students. Intermediate stop times are approximate.</p>
+        </div>
+      </div>
+      <div class="timetable-grid">
+        <article class="timetable-card">
+          <h3>🚐 Cab 28 — Morning Trip</h3>
+          <table>
+            <thead><tr><th>Stop</th><th>Approx. Time</th></tr></thead>
+            <tbody>
+              <tr><td>Kanakkampalayam (Start)</td><td><strong>6:50 AM</strong></td></tr>
+              <tr><td>Tirupur</td><td>7:20 AM</td></tr>
+              <tr><td>Mangalam</td><td>7:50 AM</td></tr>
+              <tr><td>Sulur</td><td>8:10 AM</td></tr>
+              <tr><td>Rathinam College</td><td><strong>8:40 AM</strong></td></tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="timetable-card">
+          <h3>🌇 Cab 28 — Evening Return</h3>
+          <table>
+            <thead><tr><th>Stop</th><th>Approx. Time</th></tr></thead>
+            <tbody>
+              <tr><td>Rathinam College (Start)</td><td><strong>5:30 PM</strong></td></tr>
+              <tr><td>Sulur</td><td>6:00 PM</td></tr>
+              <tr><td>Mangalam</td><td>6:35 PM</td></tr>
+              <tr><td>Tirupur</td><td>7:20 PM</td></tr>
+              <tr><td>Kanakkampalayam (Last Stop)</td><td><strong>8:20 PM</strong></td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="timetable-card">
+          <h3>🚌 Bus 34 — Morning Trip</h3>
+          <table>
+            <thead><tr><th>Stop</th><th>Approx. Time</th></tr></thead>
+            <tbody>
+              <tr><td>Tirupur Old Bus Stand (Start)</td><td><strong>6:15 AM</strong></td></tr>
+              <tr><td>Palladam</td><td>7:00 AM</td></tr>
+              <tr><td>Sulur</td><td>7:45 AM</td></tr>
+              <tr><td>L&amp;T Bypass</td><td>8:10 AM</td></tr>
+              <tr><td>Rathinam College</td><td><strong>8:30 AM</strong></td></tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="timetable-card">
+          <h3>🌇 Bus 34 — Evening Return</h3>
+          <table>
+            <thead><tr><th>Stop</th><th>Approx. Time</th></tr></thead>
+            <tbody>
+              <tr><td>Rathinam College (Start)</td><td><strong>5:25 PM</strong></td></tr>
+              <tr><td>L&amp;T Bypass</td><td>5:45 PM</td></tr>
+              <tr><td>Sulur</td><td>6:10 PM</td></tr>
+              <tr><td>Palladam</td><td>7:00 PM</td></tr>
+              <tr><td>Tirupur Old Bus Stand (Last Stop)</td><td><strong>8:00 PM</strong></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+      <p class="timetable-note">Note: Start and end times are the real Cab 28 and Bus 34 timings. Middle stop times are approximate and can change with traffic.</p>
+    </section>
+
+    <section class="arrivals" id="arrivals">
+      <div class="section-head">
+        <div>
+          <h2>🚏 Live Arrival Board</h2>
+          <p>Next college bus arrivals with live seconds countdown.</p>
+        </div>
+        <div class="live-clock" id="liveClock">--:--:--</div>
+      </div>
+      <div class="board-card">
+        <table class="arrival-table">
+          <thead>
+            <tr><th>Bus</th><th>Route</th><th>Next Stop</th><th>Expected</th><th>Arrives In</th><th>Status</th></tr>
+          </thead>
+          <tbody id="arrivalBoardBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ARRIVAL ENTRY -->
+    <section class="entry" id="entry">
+      <div class="entry-card">
+        <div>
+          <span class="badge">Arrival Entry</span>
+          <h2>Bus Arrival Entry</h2>
+          <p class="muted">
+            Staff / route incharge can record every college bus arrival here.
+            Entries save in the browser and can be downloaded as CSV for records.
+          </p>
+          <form id="entryForm">
+            <div class="two-col">
+              <label>
+                College bus *
+                <select id="entryBus" required></select>
+              </label>
+              <label>
+                Arrival stop *
+                <select id="entryStop" required></select>
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                Arrival time *
+                <input id="entryTime" type="time" step="1" required />
+              </label>
+              <label>
+                Status *
+                <select id="entryStatus" required>
+                  <option>Arrived</option>
+                  <option>Departed</option>
+                  <option>Delayed</option>
+                  <option>Expected</option>
+                </select>
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                Entered by *
+                <input id="entryBy" required placeholder="e.g. Transport Office" />
+              </label>
+              <label>
+                Remarks
+                <input id="entryRemarks" placeholder="e.g. 5 min late due to traffic" />
+              </label>
+            </div>
+            <button class="btn btn-primary btn-full" type="submit">Add Arrival Entry</button>
+          </form>
+        </div>
+
+        <div class="entry-list-panel">
+          <div class="entry-list-head">
+            <h3>Today's Entries <span id="entryCount"></span></h3>
+            <div>
+              <button class="btn btn-ghost btn-small" id="exportCsv" type="button">Download CSV</button>
+              <button class="btn btn-ghost btn-small" id="clearEntries" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="entryList"></div>
+          <p class="empty" id="entryEmpty">No arrival entries yet. Add the first entry.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="predict" id="predict">
+      <div class="predict-card">
+        <div>
+          <span class="badge">AI Prediction</span>
+          <h2>When should I leave home?</h2>
+          <p class="muted">
+            Change the day, time, traffic and weather. The AI model predicts
+            when the bus reaches your stop, when you will reach college,
+            and whether you will get a seat.
+          </p>
+
+          <form id="predictForm">
+            <div class="two-col">
+              <label>
+                Day type
+                <select id="dayType">
+                  <option value="normal" selected>Normal college day</option>
+                  <option value="exam">Exam day</option>
+                  <option value="weekend">Weekend</option>
+                  <option value="holiday">Holiday</option>
+                </select>
+              </label>
+              <label>
+                Departure time
+                <input id="departTime" type="time" value="08:00" />
+              </label>
+            </div>
+
+            <label>
+              Traffic level: <strong id="trafficLabel">40%</strong>
+              <input id="trafficRange" type="range" min="0" max="100" value="40" />
+            </label>
+
+            <label>
+              Weather
+              <select id="weatherSelect">
+                <option value="clear" selected>Clear</option>
+                <option value="rain">Rain</option>
+                <option value="heavyRain">Heavy rain</option>
+                <option value="fog">Fog</option>
+              </select>
+            </label>
+
+            <button class="btn btn-primary btn-full" type="submit">Predict with AI</button>
+          </form>
+        </div>
+
+        <div class="result-panel" id="predictionResult" aria-live="polite"></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>🕐 Crowd forecast — next hours</h3>
+        <p class="muted">AI estimate based on college timings and past travel patterns.</p>
+        <div class="chart" id="crowdChart"></div>
+      </div>
+    </section>
+
+
+
+
+    <section class="ai-chat" id="ai-chat">
+      <div class="section-head">
+        <div>
+          <h2>🤖 Ask RTC AI</h2>
+          <p>Tanglish-laye kelunga — bus eppo varum, seat irukka, eppo kelambanum-nu AI answer pannum.</p>
+        </div>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="chat-msg ai">Vanakkam ANBU 👋 Naan RTC AI. “Cab 28 eppo varum?” illa “Seat irukka?” nu kelunga.</div>
+      </div>
+      <div class="chat-chips">
+        <button type="button" data-question="Cab 28 eppo varum?">Cab 28 eppo varum?</button>
+        <button type="button" data-question="Bus 34 seat irukka?">Bus 34 seat irukka?</button>
+        <button type="button" data-question="Naan eppo kelambanum?">Naan eppo kelambanum?</button>
+        <button type="button" data-question="Evening bus time enna?">Evening bus time enna?</button>
+      </div>
+
+      <div class="voice-controls">
+        <label>AI Girl Voice
+          <select id="voiceSelect" aria-label="Select AI girl voice"></select>
+        </label>
+        <label>Voice speed
+          <input id="voiceRate" type="range" min="0.7" max="1.1" step="0.05" value="0.88" />
+        </label>
+        <button class="btn btn-ghost" id="voiceTestBtn" type="button">🔊 Voice Test</button>
+        <button class="btn btn-ghost" id="voiceStopBtn" type="button">⏹ Stop Voice</button>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Inga Tanglish-la type pannunga… e.g. Cab 28 delay aaguma?" autocomplete="off" />
+        <button class="btn btn-primary" type="submit">Ask AI</button>
+      </form>
+    </section>
+
+    <section class="analytics" id="analytics">
+      <div class="section-head">
+        <div>
+          <h2>📊 Live Analytics</h2>
+          <p>Transport office dashboard — delay, crowd and seat status at a glance.</p>
+        </div>
+      </div>
+      <div class="analytics-grid" id="analyticsGrid"></div>
+      <div class="timeline-wrap">
+        <h3>🛣️ Cab 28 Live Journey</h3>
+        <div class="route-timeline" id="timelineCab28"></div>
+        <h3>🛣️ Bus 34 Live Journey</h3>
+        <div class="route-timeline" id="timelineBus34"></div>
+      </div>
+    </section>
+
+    <section class="driver-mode" id="driver-mode">
+      <div class="section-head">
+        <div>
+          <h2>🧑‍✈️ Driver Mode</h2>
+          <p>Driver or transport office updates the bus status — students see it live on the arrival board.</p>
+        </div>
+      </div>
+      <form id="driverForm" class="driver-grid">
+        <label>Select bus
+          <select id="driverBus">
+            <option value="bus-1">Cab 28</option>
+            <option value="bus-3">Bus 34</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="driverStatus">
+            <option value="ON TIME|pill-ontime">On Time</option>
+            <option value="DELAYED|pill-delayed">Delayed</option>
+            <option value="ARRIVING SOON|pill-soon">Arriving Soon</option>
+            <option value="BREAKDOWN|pill-delayed">Breakdown</option>
+          </select>
+        </label>
+        <label>Delay (minutes)
+          <input id="driverDelay" type="number" min="0" max="120" value="10" />
+        </label>
+        <label>Announcement message
+          <input id="driverMessage" type="text" placeholder="e.g. Traffic near Sulur, 10 min late" />
+        </label>
+        <label>Driver PIN
+          <input id="driverPin" type="password" inputmode="numeric" placeholder="Demo PIN: 28034" />
+        </label>
+        <button class="btn btn-primary" type="submit">📢 Publish Live Update</button>
+        <button class="btn btn-ghost" id="driverClearBtn" type="button">Clear Update</button>
+      </form>
+      <p class="driver-note" id="driverNote">No driver update published yet.</p>
+    </section>
+
+    <section class="royal-features" id="royal-features">
+      <div class="section-head">
+        <div>
+          <h2>👑 Royal Smart Features</h2>
+          <p>Leave-home alarm, live seat map, digital student bus pass and Tamil voice — built to stand out.</p>
+        </div>
+        <button class="btn btn-primary" id="demoTourBtn" type="button">▶ Guided Demo Tour</button>
+      </div>
+      <div class="royal-grid">
+        <article class="royal-card">
+          <h3>⏰ Leave Home Alarm</h3>
+          <p id="leaveAlarmText">Calculating your perfect leave time…</p>
+          <label>Minutes to reach your stop
+            <input id="walkMinutes" type="number" min="1" max="60" value="8" />
+          </label>
+          <div class="detail-actions">
+            <button class="btn btn-primary" id="setAlarmBtn" type="button">Set Alarm</button>
+            <button class="btn btn-ghost" id="tamilVoiceBtn" type="button">🗣️ Tamil Voice</button>
+          </div>
+        </article>
+
+        <article class="royal-card">
+          <h3>💺 Live Seat Map</h3>
+          <p id="seatMapText">Checking seats…</p>
+          <div class="seat-map" id="seatMap" aria-label="Live seat availability map"></div>
+          <div class="seat-legend">
+            <span><i class="seat free"></i> Free</span>
+            <span><i class="seat taken"></i> Taken</span>
+            <span><i class="seat driver-seat"></i> Driver</span>
+          </div>
+        </article>
+
+        <article class="royal-card pass-card">
+          <h3>🎫 Digital Student Bus Pass</h3>
+          <div class="student-pass">
+            <img src="images/logo.png" alt="Rathinam Technical Campus logo" />
+            <div class="pass-main">
+              <strong>MANO G</strong>
+              <span>Batch 2026–2030</span>
+              <span>ID: RTC2026BAM047</span>
+              <span id="passRoute">Route: Cab 28</span>
+            </div>
+            <canvas id="passQr" width="132" height="132" aria-label="Student bus pass code"></canvas>
+          </div>
+          <label>Choose your route
+            <select id="passRouteSelect">
+              <option value="Cab 28 · Kanakkampalayam → Rathinam">Cab 28</option>
+              <option value="Bus 34 · Tirupur Old Bus Stand → Rathinam">Bus 34</option>
+            </select>
+          </label>
+          <button class="btn btn-primary btn-full" id="downloadPassBtn" type="button">Download Bus Pass</button>
+        </article>
+      </div>
+      <div class="tour-box" id="tourBox" hidden>
+        <strong id="tourTitle">Demo Tour</strong>
+        <p id="tourText"></p>
+        <div class="detail-actions">
+          <button class="btn btn-primary" id="tourNextBtn" type="button">Next</button>
+          <button class="btn btn-ghost" id="tourStopBtn" type="button">Stop Tour</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <h2>How the AI works</h2>
+      <div class="how-grid">
+        <article>
+          <span class="step">1</span>
+          <h3>Collect data</h3>
+          <p>College bus location, boarding stops, timings, traffic, weather, day and time.</p>
+        </article>
+        <article>
+          <span class="step">2</span>
+          <h3>Learn patterns</h3>
+          <p>The model learns that peak hours, rain and heavy traffic increase delay and crowd.</p>
+        </article>
+        <article>
+          <span class="step">3</span>
+          <h3>Predict &amp; alert</h3>
+          <p>It predicts arrival at your stop, delay risk and seat availability, then tells you when to leave home.</p>
+        </article>
+      </div>
+      <p class="formula">
+        Predicted time = Base travel time × Peak-hour factor × Traffic factor × Weather factor
+      </p>
+    </section>
+
+
+
+    <section class="survey-chart" id="survey-chart">
+      <div class="section-head">
+        <div>
+          <h2>📊 Student Survey Results</h2>
+          <p>10 students kitta ketta real replies inga enter pannunga — chart automatic-a ready aagum.</p>
+        </div>
+      </div>
+      <form id="surveyForm" class="survey-grid">
+        <label>Total students surveyed
+          <input id="surveyTotal" type="number" min="1" max="500" value="10" />
+        </label>
+        <label>Wait more than 10 minutes
+          <input id="surveyWait" type="number" min="0" max="500" value="0" />
+        </label>
+        <label>Missed bus at least once
+          <input id="surveyMissed" type="number" min="0" max="500" value="0" />
+        </label>
+        <label>Late to class due to bus
+          <input id="surveyLate" type="number" min="0" max="500" value="0" />
+        </label>
+        <label>Will use live bus tracking
+          <input id="surveyUse" type="number" min="0" max="500" value="0" />
+        </label>
+        <button class="btn btn-primary" type="submit">Update Survey Chart</button>
+      </form>
+      <div id="surveyBars" class="survey-bars"></div>
+      <p class="survey-note" id="surveyNote">Survey replies vandhadhum numbers enter pannunga. Demo-kaga fake numbers poda venaam.</p>
+    </section>
+
+    <section class="sos-section" id="sos">
+      <div class="section-head">
+        <div>
+          <h2>🆘 SOS / Transport Help</h2>
+          <p>Bus delay, breakdown illa emergency-na transport office-ku udane alert anuppalam.</p>
+        </div>
+      </div>
+      <div class="sos-grid">
+        <select id="sosBus" aria-label="Select bus for SOS">
+          <option>Cab 28</option>
+          <option>Bus 34</option>
+        </select>
+        <select id="sosReason" aria-label="Select SOS reason">
+          <option>Bus breakdown</option>
+          <option>Heavy traffic delay</option>
+          <option>Student emergency</option>
+          <option>Route diversion</option>
+        </select>
+        <button class="btn sos-btn" id="sosBtn" type="button">🆘 Send SOS Alert</button>
+      </div>
+      <p class="sos-note" id="sosNote">SOS alert demo mode-la announcement ticker-layum voice-layum varum.</p>
+    </section>
+
+
+
+    <section class="design-lab" id="design-lab">
+      <div class="section-head">
+        <div>
+          <h2>Interactive Route Figure</h2>
+          <p>Mouse-a move pannunga. Cab 28 route pillars unga pointer-ku react pannum.</p>
+        </div>
+      </div>
+      <div class="hairline-stage">
+        <canvas id="routeFigure" width="1100" height="620" aria-label="Interactive isometric route figure"></canvas>
+        <div class="hairline-caption">
+          <strong id="figureReadout">Cab 28 · Kanakkampalayam to Rathinam</strong>
+          <span>Hallmark + Unslop + Hairline + 21st.dev + Astryx inspired</span>
+        </div>
+      </div>
+      <div class="design-bento">
+        <article><span>01</span><h3>Hallmark</h3><p>Design audit, contrast, focus, reduced motion and no invented facts.</p></article>
+        <article><span>02</span><h3>Unslop</h3><p>Generic AI gradients and shouty labels removed. Character stays.</p></article>
+        <article><span>03</span><h3>Hairline</h3><p>Pointer-reactive isometric line figure, recreated in vanilla canvas.</p></article>
+        <article><span>04</span><h3>21st.dev</h3><p>Premium bento component layout, recreated without React.</p></article>
+        <article><span>05</span><h3>Astryx</h3><p>Meta design-system tokens, spacing and accessible component thinking.</p></article>
+      </div>
+    </section>
+
+    <section class="architecture" id="architecture">
+      <div class="section-head">
+        <div>
+          <h2>🏗️ Real System Architecture</h2>
+          <p>Demo simulation-la irundhu real college system-a eppadi maathalam-nu clear plan.</p>
+        </div>
+      </div>
+      <div class="architecture-flow">
+        <article><span>📡</span><h3>Bus GPS Device</h3><p>Cab 28 and Bus 34 live location every 10 seconds.</p></article>
+        <i>→</i>
+        <article><span>☁️</span><h3>Cloud Backend</h3><p>Firebase / Supabase database, driver login, arrival history.</p></article>
+        <i>→</i>
+        <article><span>🧠</span><h3>AI Prediction</h3><p>Traffic, weather, peak-hour and past delay data.</p></article>
+        <i>→</i>
+        <article><span>📱</span><h3>Student App</h3><p>Live ETA, seat map, alerts, Tamil voice, SOS.</p></article>
+      </div>
+      <p class="architecture-note">
+        Current version is an honest demo simulation. Real deployment needs GPS data,
+        a backend database and authenticated driver accounts.
+      </p>
+    </section>
+
+    <section class="bus-video" id="bus-video">
+      <div class="section-head">
+        <div>
+          <h2>🎬 Our College Bus</h2>
+          <p>Short and sweet — Rathinam college buses in action.</p>
+        </div>
+      </div>
+      <div class="video-frame">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/ye8H-yQ3YBM?rel=0"
+          title="Rathinam College Bus video"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+      <p class="video-note">Video play panna internet venum. Photo-vum indha video-la irundhu dhaan eduthirukken.</p>
+    </section>
+
+    <section class="gallery" id="gallery">
+      <div class="section-head">
+        <div>
+          <h2>🏫 Our Campus &amp; Buses</h2>
+          <p>Rathinam College campus and college bus fleet.</p>
+        </div>
+        <img class="gallery-logo" src="images/logo.png" alt="Rathinam College of Arts and Science logo" />
+      </div>
+      <div class="gallery-grid">
+        <figure>
+          <img src="images/college.jpg" alt="Rathinam College campus aerial view" />
+          <figcaption>Rathinam College Campus</figcaption>
+        </figure>
+        <figure>
+          <img src="images/campus.jpg" alt="Rathinam College of Arts and Science building" />
+          <figcaption>Rathinam College Campus</figcaption>
+        </figure>
+        <figure>
+          <img src="images/bus.jpg" alt="Rathinam College buses" />
+          <figcaption>Our College Buses</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>RTC BUS</strong>
+    <p>Demo project for AI Around Campus. Live locations are simulated; a real version would use GPS fitted in each college bus.</p>
+    <p>Presented by <strong>MANO G</strong> · Batch 2026–2030 · ID: RTC2026BAM047</p>
+    <p class="creator-credit">✦ Created &amp; Edited by <strong>MANO</strong> ✦</p>
+  </footer>
+
+  <div class="toast" id="toast" hidden></div>
+    <script>
+    // Independent splash safety: runs even if script.js has a problem.
+    function hideSplashNow() {
+      var splash = document.getElementById("splash");
+      if (splash) splash.classList.add("hide");
+    }
+    setTimeout(hideSplashNow, 6000);
+    document.getElementById("splash").addEventListener("click", hideSplashNow);
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
